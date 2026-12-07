@@ -19,7 +19,12 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
-codesign --force --deep --sign - "$APP"
+# SIGN_ID = a "Developer ID Application" identity (CI sets it). Unset: ad-hoc, as before.
+if [[ -n "$SIGN_ID" ]]; then
+  codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$APP"
+else
+  codesign --force --deep --sign - "$APP"
+fi
 echo "Built: $APP"
 
 if [[ "$1" == "--install" ]]; then
